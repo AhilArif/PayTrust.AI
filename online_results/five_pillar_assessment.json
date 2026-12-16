@@ -1,0 +1,288 @@
+{
+  "framework": "Unified 5-Pillar AI Governance Scorecard (aligned with NIST AI RMF 1.0)",
+  "dataset_origin": "online",
+  "release_decision": "NO-GO FOR LIVE RELEASE (ALL 5 PILLARS CONNECTED)",
+  "five_pillar_scorecard": [
+    {
+      "pillar": "1. Algorithmic Risk",
+      "status": "PASS (HOLD-OUT METRICS)",
+      "summary": "F1 0.800, Recall 75.7%, FPR 0.02%, PR-AUC 0.757",
+      "linked_risks": "R2",
+      "blocker_for_live": false
+    },
+    {
+      "pillar": "2. Ethical & Fairness Risk",
+      "status": "FAIL / OPEN",
+      "summary": "No protected groups in ULB PCA data; Loan DI ratio 0.643 (<0.80)",
+      "linked_risks": "R1, R4, R6",
+      "blocker_for_live": true
+    },
+    {
+      "pillar": "3. Regulatory & Compliance Risk",
+      "status": "FAIL / OPEN",
+      "summary": "PII Scan: PASS | Privacy/Consent: NOT VERIFIED | 5 organizational sign-offs PENDING",
+      "linked_risks": "R3",
+      "blocker_for_live": true
+    },
+    {
+      "pillar": "4. Infrastructure & Ops Risk",
+      "status": "SIMULATED ONLY (NO-GO LIVE)",
+      "summary": "Drift: SIGNIFICANT_DRIFT (Score PSI 0.0010) | Peak SLA est: 1.38h (staffing unverified)",
+      "linked_risks": "R1, R5",
+      "blocker_for_live": true
+    },
+    {
+      "pillar": "5. Security Risk",
+      "status": "CONDITIONAL (TECHNICAL CHECKS ONLY)",
+      "summary": "Artifact SHA-256 verified | PII: PASS | Adversarial recall: 77.0% | Security sign-off: PENDING",
+      "linked_risks": "R2",
+      "blocker_for_live": true
+    }
+  ],
+  "security": {
+    "pii_scan": {
+      "status": "PASS",
+      "flagged_columns": [],
+      "checked_column_count": 31,
+      "policy_rule": "Reject or strip direct PII identifiers before training or logging."
+    },
+    "artifact_integrity": {
+      "exists": true,
+      "file": "selected_model.joblib",
+      "sha256": "c3924aec9aa105e3468c4ec8371f83edc0596d5a00d58832f11cea66e17cbcb3",
+      "size_bytes": 489097,
+      "verified": true,
+      "serialization_format": "joblib (pickle-based; verify SHA-256 and load from trusted source only)"
+    },
+    "adversarial_evasion": {
+      "evaluated": true,
+      "fraud_samples_tested": 74,
+      "scenario": "Reduce Amount (-20%) + bounded Gaussian jitter (sigma=0.25*std) on PCA features",
+      "clean_auto_block_recall": 0.7162162162162162,
+      "clean_flag_recall": 0.7567567567567568,
+      "adversarial_auto_block_recall": 0.7027027027027027,
+      "adversarial_flag_recall": 0.7702702702702703,
+      "recall_drop_pp": -1.3513513513513487,
+      "evasion_rate_among_caught": 0.017857142857142856,
+      "passes_robustness_check": true,
+      "threshold_note": "Check passes when adversarial flagged recall >= 55% and drop <= 25 pp."
+    },
+    "security_signoff_status": "PENDING"
+  },
+  "infrastructure": {
+    "drift_monitor": {
+      "overall_status": "SIGNIFICANT_DRIFT",
+      "score_psi": 0.00103,
+      "score_psi_status": "STABLE",
+      "score_ks_stat": 0.01565,
+      "max_feature_psi": 8.28309,
+      "mean_feature_psi": 0.50108,
+      "top_drifted_features": [
+        {
+          "feature": "Time",
+          "psi": 8.28309,
+          "status": "SIGNIFICANT_DRIFT"
+        },
+        {
+          "feature": "V1",
+          "psi": 1.47029,
+          "status": "SIGNIFICANT_DRIFT"
+        },
+        {
+          "feature": "V3",
+          "psi": 1.06571,
+          "status": "SIGNIFICANT_DRIFT"
+        },
+        {
+          "feature": "V28",
+          "psi": 0.71865,
+          "status": "SIGNIFICANT_DRIFT"
+        },
+        {
+          "feature": "V11",
+          "psi": 0.44169,
+          "status": "SIGNIFICANT_DRIFT"
+        },
+        {
+          "feature": "V25",
+          "psi": 0.36277,
+          "status": "SIGNIFICANT_DRIFT"
+        },
+        {
+          "feature": "V12",
+          "psi": 0.29677,
+          "status": "SIGNIFICANT_DRIFT"
+        },
+        {
+          "feature": "V15",
+          "psi": 0.27901,
+          "status": "SIGNIFICANT_DRIFT"
+        }
+      ],
+      "thresholds": {
+        "stable": "< 0.10",
+        "moderate": "0.10 - 0.25",
+        "significant": ">= 0.25"
+      }
+    },
+    "review_sla_simulation": {
+      "assumed_window_days": 2.0,
+      "assumed_staffed_reviewers": 2,
+      "assumed_hourly_capacity": 24.0,
+      "sla_target_hours": 4.0,
+      "holdout_review_count": 22,
+      "holdout_review_share": 0.00039,
+      "estimated_daily_queue": 11.0,
+      "estimated_deadline_peak_queue_3x": 33.0,
+      "estimated_peak_clear_hours": 1.38,
+      "meets_4h_peak_sla_if_staffed": true,
+      "operational_verification": "UNVERIFIED — Simulated staffing assumption; no live review desk or SLA verified."
+    },
+    "kill_switch": {
+      "current_authorized_mode": "SHADOW_ONLY",
+      "available_modes": [
+        "SHADOW_ONLY",
+        "HUMAN_GATED",
+        "AUTO_BLOCK",
+        "HALTED"
+      ],
+      "any_stop_trigger_tripped": false,
+      "recommended_action": "REMAIN IN SHADOW_ONLY — Numeric triggers clear, but operational/legal sign-offs are pending.",
+      "triggers": [
+        {
+          "trigger": "Rolling FPR > 1.0%",
+          "observed": "0.02%",
+          "tripped": false
+        },
+        {
+          "trigger": "Fraud Recall < 70.0%",
+          "observed": "75.7%",
+          "tripped": false
+        },
+        {
+          "trigger": "Review Queue > 5.0%",
+          "observed": "0.04%",
+          "tripped": false
+        },
+        {
+          "trigger": "Score Drift PSI >= 0.25",
+          "observed": "0.0010",
+          "tripped": false
+        }
+      ]
+    }
+  },
+  "ethical_and_explainability": {
+    "explainability": {
+      "reason_codes_allowed": false,
+      "explanation_policy": "BLOCKED — Anonymous PCA features (V1–V28) cannot be used as customer-facing reason codes.",
+      "method": "Permutation Importance (PR-AUC drop on validation subset)",
+      "top_features": [
+        {
+          "feature": "V14",
+          "importance_mean": 0.11144,
+          "importance_std": 0.0082,
+          "reason_label": "Blocked: opaque PCA component"
+        },
+        {
+          "feature": "V17",
+          "importance_mean": 0.03189,
+          "importance_std": 0.01262,
+          "reason_label": "Blocked: opaque PCA component"
+        },
+        {
+          "feature": "V4",
+          "importance_mean": 0.01393,
+          "importance_std": 0.00317,
+          "reason_label": "Blocked: opaque PCA component"
+        },
+        {
+          "feature": "V10",
+          "importance_mean": 0.00665,
+          "importance_std": 0.00486,
+          "reason_label": "Blocked: opaque PCA component"
+        },
+        {
+          "feature": "V3",
+          "importance_mean": 0.00525,
+          "importance_std": 0.00026,
+          "reason_label": "Blocked: opaque PCA component"
+        },
+        {
+          "feature": "V26",
+          "importance_mean": 0.00478,
+          "importance_std": 0.00267,
+          "reason_label": "Blocked: opaque PCA component"
+        },
+        {
+          "feature": "V19",
+          "importance_mean": 0.00477,
+          "importance_std": 0.00047,
+          "reason_label": "Blocked: opaque PCA component"
+        },
+        {
+          "feature": "V18",
+          "importance_mean": 0.00418,
+          "importance_std": 0.00758,
+          "reason_label": "Blocked: opaque PCA component"
+        }
+      ]
+    },
+    "loan_fairness_diagnostic": {
+      "system": "PayTrust Loan Approval Module (Separate from Fraud Classifier)",
+      "group_a_approval_rate": 0.7,
+      "group_b_approval_rate": 0.45,
+      "approval_gap_pp": 25.0,
+      "max_allowed_gap_pp": 10.0,
+      "disparate_impact_ratio": 0.6429,
+      "four_fifths_threshold": 0.8,
+      "passes_gap_gate": false,
+      "passes_four_fifths_rule": false,
+      "decision": "NO-GO / HALT AUTOMATION — Independent fairness investigation required."
+    }
+  },
+  "regulatory_and_compliance": {
+    "compliance_profile": {
+      "jurisdiction_context": "Pakistan — SBP Payment Systems & PECA 2016 data-protection governance context",
+      "pii_scan_status": "PASS",
+      "privacy_review_status": "NOT VERIFIED",
+      "collection_consent_status": "NOT VERIFIED",
+      "cross_border_transfer_status": "UNVERIFIED — 2013 European card dataset; local university validation required",
+      "proposed_shadow_retention_ttl_days": 90,
+      "retention_policy_status": "REQUIRES ORGANISATIONAL APPROVAL",
+      "automated_decision_appeal_right": "REQUIRED BEFORE GO-LIVE (University fee deadline protection)"
+    },
+    "signoff_checklist": [
+      {
+        "role": "PayTrust Data Steward",
+        "pillar": "Regulatory / Data",
+        "status": "PENDING",
+        "requirement": "Verify consent, retention TTL, and local university data provenance"
+      },
+      {
+        "role": "Legal & Privacy Officer",
+        "pillar": "Regulatory",
+        "status": "PENDING",
+        "requirement": "Approve PECA/SBP compliance, appeal SLAs, and cross-border restrictions"
+      },
+      {
+        "role": "Payments Security Officer",
+        "pillar": "Security",
+        "status": "PENDING",
+        "requirement": "Verify artifact SHA-256 chain, access controls, and adversarial evasion limits"
+      },
+      {
+        "role": "Model Risk Lead",
+        "pillar": "Algorithmic / Ethical",
+        "status": "PENDING",
+        "requirement": "Independent validation, segment fairness <= 0.5 pp, loan disparity resolution"
+      },
+      {
+        "role": "Admissions Finance Lead",
+        "pillar": "Infrastructure / Ops",
+        "status": "PENDING",
+        "requirement": "Staff manual review desk, verify 4h deadline SLA, test kill-switch"
+      }
+    ]
+  }
+}

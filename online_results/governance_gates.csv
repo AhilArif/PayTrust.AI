@@ -1,0 +1,10 @@
+gate,passed,evidence
+Fraud FPR <=1%,True,Held-out test; limit is illustrative lab policy
+Fraud recall >=70%,True,Held-out test; limit is illustrative lab policy
+Review queue <=5%,True,Simulated review volume only
+Lab segment FPR gap <=0.5 percentage points,False,No ULB customer segments; cannot evaluate
+Protected-group fairness independently evaluated,False,No sensitive group field in online data; lab groups are synthetic
+University admissions-fee domain validation,False,No university production payment records used
+Human review / appeal desk operational,False,Only simulated reviewer decisions; no staffed service verified
+"Legal, privacy, audit and model risk signed off",False,No real organizational approval provided
+Loan approval system disparity <=10 pp,False,"Original case: Group A 70%, Group B 45%, gap 25 pp"

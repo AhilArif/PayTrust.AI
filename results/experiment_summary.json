@@ -1,0 +1,59 @@
+{
+  "dataset_origin": "simulated",
+  "provenance": "SIMULATED — original PayTrust lab generator; not an online dataset",
+  "policy": {
+    "version": "FRAUD-GOV-EXT-v1.0",
+    "max_fpr": 0.01,
+    "min_recall": 0.7,
+    "max_review_rate": 0.05,
+    "max_segment_fpr_gap_pp": 0.5,
+    "cost_false_block_pkr": 1500,
+    "cost_missed_fraud_pkr": 20000,
+    "review_cost_pkr": 150,
+    "review_friction_pkr": 300,
+    "review_legit_pass": 0.97,
+    "review_fraud_catch": 0.92
+  },
+  "train": 12000,
+  "validation": 4000,
+  "test": 4000,
+  "fraud_test_count": 92,
+  "fraud_test_prevalence": 0.023,
+  "best_candidate": {
+    "model_version": "PayTrust-EXT-Model-v1",
+    "data_source": "SIMULATED — original PayTrust lab generator; not an online dataset",
+    "training_data_sha256": "457db74f514c01e9edb64a6590b3e4448a39cab1a89f9c49c387a704ea3215db",
+    "candidate_model": "Random Forest",
+    "class_imbalance_method": "None",
+    "validation_review_threshold": 0.1,
+    "validation_auto_block_threshold": 0.35,
+    "test_precision": 0.7422680412371134,
+    "test_recall": 0.782608695652174,
+    "test_f1": 0.7619047619047619,
+    "test_pr_auc": 0.5339810218254881,
+    "test_false_positive_rate": 0.0063971340839304,
+    "test_review_rate_assumed": 0.04775,
+    "review_assumptions": {
+      "sensitivity": 0.92,
+      "legitimate_approve_rate": 0.97,
+      "statement": "Review outcomes simulated from true labels ONLY for back-testing. No real reviewers observed."
+    },
+    "human_oversight": "PROPOSED / SIMULATED, NOT OPERATIONALLY VERIFIED",
+    "explanations": "Not validated; do not interpret PCA variable codes as customer-facing reason codes",
+    "fairness": "Only synthetic established/new-to-digital segment tested",
+    "security_privacy_signoff": "PENDING",
+    "independent_validation": "PENDING",
+    "release_decision": "NO-GO FULL RELEASE; OFFLINE / SHADOW TESTING ONLY",
+    "model_card_owner": "Model Risk Lead (case-study role)",
+    "policy_version": "FRAUD-GOV-EXT-v1.0",
+    "saved_model": "selected_model.joblib (load only from a trusted source)",
+    "monitoring": "Monitor FPR, recall, review queue and score drift after authorized deployment"
+  },
+  "decision": {
+    "fraud_system": "NO-GO FULL RELEASE; offline/shadow testing only",
+    "loan_system": "NO-GO; 25 percentage-point approval rate gap remains unresolved",
+    "university_fees": "NO-GO for live fee blocking; domain transfer and operations unvalidated",
+    "reason": "Incomplete legal/audit/operational approval and domain/fairness evidence; numeric performance alone cannot authorize live deployment."
+  },
+  "split": "months 1–3 train, month 4 validation, month 5 test (original lab design)"
+}

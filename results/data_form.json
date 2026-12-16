@@ -1,0 +1,76 @@
+{
+  "dataset_name": "PayTrust original synthetic classroom transactions",
+  "source": "SIMULATED — original PayTrust lab generator; not an online dataset",
+  "data_sha256": "457db74f514c01e9edb64a6590b3e4448a39cab1a89f9c49c387a704ea3215db",
+  "reference": "Uploaded PayTrust lab notebook, Case Study 1.1",
+  "dataset_origin": "simulated",
+  "rows_after_validation": 20000,
+  "fraud_cases": 481,
+  "fraud_rate": 0.02405,
+  "train_rows": 12000,
+  "validation_rows": 4000,
+  "test_rows": 4000,
+  "split": "months 1–3 train, month 4 validation, month 5 test (original lab design)",
+  "features_used": [
+    "amount_pkr",
+    "hour",
+    "new_device",
+    "distance_km",
+    "txn_velocity_1h",
+    "account_age_days",
+    "merchant_risk",
+    "failed_pin",
+    "segment_flag"
+  ],
+  "target": "is_fraud: 1 fraud, 0 legitimate",
+  "duplicate_policy": "Drop exact matching feature/label rows before split (online only)",
+  "missing_policy": "Learn per-feature median on train, apply to validation/test",
+  "feature_ranges": {
+    "amount_pkr": {
+      "min": 37.0,
+      "max": 127126.0
+    },
+    "hour": {
+      "min": 0.0,
+      "max": 23.0
+    },
+    "new_device": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "distance_km": {
+      "min": 0.2,
+      "max": 455.4
+    },
+    "txn_velocity_1h": {
+      "min": 0.0,
+      "max": 8.0
+    },
+    "account_age_days": {
+      "min": 5.0,
+      "max": 2999.0
+    },
+    "merchant_risk": {
+      "min": 0.0,
+      "max": 0.748
+    },
+    "failed_pin": {
+      "min": 0.0,
+      "max": 3.0
+    },
+    "segment_flag": {
+      "min": 0.0,
+      "max": 1.0
+    }
+  },
+  "data_limitations": [
+    "Entirely simulated classroom payments, including simulated labels and user groups.",
+    "No independent external dataset or actual customer behavior validated."
+  ],
+  "owner": "PayTrust Data Steward (case-study role)",
+  "approved_use": "offline fraud experimentation / shadow mode",
+  "prohibited_use": "real automated blocking or loan approval without independent review",
+  "privacy_review_status": "NOT VERIFIED",
+  "collection_consent_status": "NOT VERIFIED",
+  "retention_policy_status": "REQUIRES ORGANISATIONAL APPROVAL"
+}

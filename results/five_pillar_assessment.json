@@ -1,0 +1,288 @@
+{
+  "framework": "Unified 5-Pillar AI Governance Scorecard (aligned with NIST AI RMF 1.0)",
+  "dataset_origin": "simulated",
+  "release_decision": "NO-GO FOR LIVE RELEASE (ALL 5 PILLARS CONNECTED)",
+  "five_pillar_scorecard": [
+    {
+      "pillar": "1. Algorithmic Risk",
+      "status": "PASS (HOLD-OUT METRICS)",
+      "summary": "F1 0.762, Recall 78.3%, FPR 0.64%, PR-AUC 0.534",
+      "linked_risks": "R2",
+      "blocker_for_live": false
+    },
+    {
+      "pillar": "2. Ethical & Fairness Risk",
+      "status": "FAIL / OPEN",
+      "summary": "Segment FPR gap 1.077 pp (>0.5 pp); Loan DI ratio 0.643 (<0.80)",
+      "linked_risks": "R1, R4, R6",
+      "blocker_for_live": true
+    },
+    {
+      "pillar": "3. Regulatory & Compliance Risk",
+      "status": "FAIL / OPEN",
+      "summary": "PII Scan: PASS | Privacy/Consent: NOT VERIFIED | 5 organizational sign-offs PENDING",
+      "linked_risks": "R3",
+      "blocker_for_live": true
+    },
+    {
+      "pillar": "4. Infrastructure & Ops Risk",
+      "status": "SIMULATED ONLY (NO-GO LIVE)",
+      "summary": "Drift: STABLE (Score PSI 0.0037) | Peak SLA est: 0.80h (staffing unverified)",
+      "linked_risks": "R1, R5",
+      "blocker_for_live": true
+    },
+    {
+      "pillar": "5. Security Risk",
+      "status": "FAIL / OPEN",
+      "summary": "Artifact SHA-256 verified | PII: PASS | Adversarial recall: 37.0% | Security sign-off: PENDING",
+      "linked_risks": "R2",
+      "blocker_for_live": true
+    }
+  ],
+  "security": {
+    "pii_scan": {
+      "status": "PASS",
+      "flagged_columns": [],
+      "checked_column_count": 12,
+      "policy_rule": "Reject or strip direct PII identifiers before training or logging."
+    },
+    "artifact_integrity": {
+      "exists": true,
+      "file": "selected_model.joblib",
+      "sha256": "ba9d0eeda9de70f6b1d0384b529fd3341e80a75ada679ebedcec101331ce7681",
+      "size_bytes": 2082057,
+      "verified": true,
+      "serialization_format": "joblib (pickle-based; verify SHA-256 and load from trusted source only)"
+    },
+    "adversarial_evasion": {
+      "evaluated": true,
+      "fraud_samples_tested": 92,
+      "scenario": "Split transaction amount (-50%), reduce 1h velocity (-1), suppress failed PINs (=0)",
+      "clean_auto_block_recall": 0.33695652173913043,
+      "clean_flag_recall": 0.8260869565217391,
+      "adversarial_auto_block_recall": 0.05434782608695652,
+      "adversarial_flag_recall": 0.3695652173913043,
+      "recall_drop_pp": 45.652173913043484,
+      "evasion_rate_among_caught": 0.5526315789473685,
+      "passes_robustness_check": false,
+      "threshold_note": "Check passes when adversarial flagged recall >= 55% and drop <= 25 pp."
+    },
+    "security_signoff_status": "PENDING"
+  },
+  "infrastructure": {
+    "drift_monitor": {
+      "overall_status": "STABLE",
+      "score_psi": 0.00367,
+      "score_psi_status": "STABLE",
+      "score_ks_stat": 0.02175,
+      "max_feature_psi": 0.00877,
+      "mean_feature_psi": 0.00264,
+      "top_drifted_features": [
+        {
+          "feature": "amount_pkr",
+          "psi": 0.00877,
+          "status": "STABLE"
+        },
+        {
+          "feature": "hour",
+          "psi": 0.00413,
+          "status": "STABLE"
+        },
+        {
+          "feature": "distance_km",
+          "psi": 0.00347,
+          "status": "STABLE"
+        },
+        {
+          "feature": "account_age_days",
+          "psi": 0.00273,
+          "status": "STABLE"
+        },
+        {
+          "feature": "failed_pin",
+          "psi": 0.00209,
+          "status": "STABLE"
+        },
+        {
+          "feature": "new_device",
+          "psi": 0.00126,
+          "status": "STABLE"
+        },
+        {
+          "feature": "merchant_risk",
+          "psi": 0.00118,
+          "status": "STABLE"
+        },
+        {
+          "feature": "txn_velocity_1h",
+          "psi": 9e-05,
+          "status": "STABLE"
+        }
+      ],
+      "thresholds": {
+        "stable": "< 0.10",
+        "moderate": "0.10 - 0.25",
+        "significant": ">= 0.25"
+      }
+    },
+    "review_sla_simulation": {
+      "assumed_window_days": 30.0,
+      "assumed_staffed_reviewers": 2,
+      "assumed_hourly_capacity": 24.0,
+      "sla_target_hours": 4.0,
+      "holdout_review_count": 191,
+      "holdout_review_share": 0.04775,
+      "estimated_daily_queue": 6.37,
+      "estimated_deadline_peak_queue_3x": 19.1,
+      "estimated_peak_clear_hours": 0.8,
+      "meets_4h_peak_sla_if_staffed": true,
+      "operational_verification": "UNVERIFIED — Simulated staffing assumption; no live review desk or SLA verified."
+    },
+    "kill_switch": {
+      "current_authorized_mode": "SHADOW_ONLY",
+      "available_modes": [
+        "SHADOW_ONLY",
+        "HUMAN_GATED",
+        "AUTO_BLOCK",
+        "HALTED"
+      ],
+      "any_stop_trigger_tripped": false,
+      "recommended_action": "REMAIN IN SHADOW_ONLY — Numeric triggers clear, but operational/legal sign-offs are pending.",
+      "triggers": [
+        {
+          "trigger": "Rolling FPR > 1.0%",
+          "observed": "0.64%",
+          "tripped": false
+        },
+        {
+          "trigger": "Fraud Recall < 70.0%",
+          "observed": "78.3%",
+          "tripped": false
+        },
+        {
+          "trigger": "Review Queue > 5.0%",
+          "observed": "4.78%",
+          "tripped": false
+        },
+        {
+          "trigger": "Score Drift PSI >= 0.25",
+          "observed": "0.0037",
+          "tripped": false
+        }
+      ]
+    }
+  },
+  "ethical_and_explainability": {
+    "explainability": {
+      "reason_codes_allowed": true,
+      "explanation_policy": "RESEARCH_ONLY — Domain features are interpretable in simulated mode; customer notices still require legal review.",
+      "method": "Permutation Importance (PR-AUC drop on validation subset)",
+      "top_features": [
+        {
+          "feature": "new_device",
+          "importance_mean": 0.32213,
+          "importance_std": 0.03375,
+          "reason_label": "Unrecognized or new device"
+        },
+        {
+          "feature": "txn_velocity_1h",
+          "importance_mean": 0.30289,
+          "importance_std": 0.02337,
+          "reason_label": "High 1-hour transaction velocity"
+        },
+        {
+          "feature": "merchant_risk",
+          "importance_mean": 0.25282,
+          "importance_std": 0.0106,
+          "reason_label": "High merchant risk score"
+        },
+        {
+          "feature": "hour",
+          "importance_mean": 0.1246,
+          "importance_std": 0.02209,
+          "reason_label": "Unusual transaction hour"
+        },
+        {
+          "feature": "amount_pkr",
+          "importance_mean": 0.06622,
+          "importance_std": 0.0082,
+          "reason_label": "Elevated transaction amount (PKR)"
+        },
+        {
+          "feature": "failed_pin",
+          "importance_mean": 0.05971,
+          "importance_std": 0.01149,
+          "reason_label": "Repeated failed PIN attempts"
+        },
+        {
+          "feature": "distance_km",
+          "importance_mean": -0.00155,
+          "importance_std": 0.00563,
+          "reason_label": "Unusual location distance"
+        },
+        {
+          "feature": "segment_flag",
+          "importance_mean": -0.0045,
+          "importance_std": 0.00409,
+          "reason_label": "New-to-digital customer profile"
+        }
+      ]
+    },
+    "loan_fairness_diagnostic": {
+      "system": "PayTrust Loan Approval Module (Separate from Fraud Classifier)",
+      "group_a_approval_rate": 0.7,
+      "group_b_approval_rate": 0.45,
+      "approval_gap_pp": 25.0,
+      "max_allowed_gap_pp": 10.0,
+      "disparate_impact_ratio": 0.6429,
+      "four_fifths_threshold": 0.8,
+      "passes_gap_gate": false,
+      "passes_four_fifths_rule": false,
+      "decision": "NO-GO / HALT AUTOMATION — Independent fairness investigation required."
+    }
+  },
+  "regulatory_and_compliance": {
+    "compliance_profile": {
+      "jurisdiction_context": "Pakistan — SBP Payment Systems & PECA 2016 data-protection governance context",
+      "pii_scan_status": "PASS",
+      "privacy_review_status": "NOT VERIFIED",
+      "collection_consent_status": "NOT VERIFIED",
+      "cross_border_transfer_status": "N/A — Synthetic classroom simulation",
+      "proposed_shadow_retention_ttl_days": 90,
+      "retention_policy_status": "REQUIRES ORGANISATIONAL APPROVAL",
+      "automated_decision_appeal_right": "REQUIRED BEFORE GO-LIVE (University fee deadline protection)"
+    },
+    "signoff_checklist": [
+      {
+        "role": "PayTrust Data Steward",
+        "pillar": "Regulatory / Data",
+        "status": "PENDING",
+        "requirement": "Verify consent, retention TTL, and local university data provenance"
+      },
+      {
+        "role": "Legal & Privacy Officer",
+        "pillar": "Regulatory",
+        "status": "PENDING",
+        "requirement": "Approve PECA/SBP compliance, appeal SLAs, and cross-border restrictions"
+      },
+      {
+        "role": "Payments Security Officer",
+        "pillar": "Security",
+        "status": "PENDING",
+        "requirement": "Verify artifact SHA-256 chain, access controls, and adversarial evasion limits"
+      },
+      {
+        "role": "Model Risk Lead",
+        "pillar": "Algorithmic / Ethical",
+        "status": "PENDING",
+        "requirement": "Independent validation, segment fairness <= 0.5 pp, loan disparity resolution"
+      },
+      {
+        "role": "Admissions Finance Lead",
+        "pillar": "Infrastructure / Ops",
+        "status": "PENDING",
+        "requirement": "Staff manual review desk, verify 4h deadline SLA, test kill-switch"
+      }
+    ]
+  }
+}

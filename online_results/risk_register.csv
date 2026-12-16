@@ -1,0 +1,7 @@
+risk_id,harm,severity,owner,mitigation,status
+R1,Legitimate fees blocked near admission deadline,High,Admissions finance lead,"Review queue + appeal, deadline override and receipt investigation",OPEN
+R2,Missed fraudulent card payments,High,Payments security officer,Fraud recall and delayed chargeback audit,OPEN
+R3,Cross-border dataset not suitable for Pakistan,High,Data governance officer,Local validation and jurisdiction review,OPEN
+R4,No protected-attribute fairness evidence,High,Fairness committee,Legally authorized fairness assessment; no proxy assumptions,OPEN
+R5,Incorrect claims of human oversight,High,Compliance lead,"Demonstrate operational review, test appeals SLAs",OPEN
+R6,Loan approval disparity in original case,High,Loan model risk owner,Separate loan model assessment; halt loan automation,OPEN
